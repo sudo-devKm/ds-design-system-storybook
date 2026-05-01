@@ -1,0 +1,11 @@
+node_modules/
+dist/
+www/
+loader/
+storybook-static/
+.vercel/
+*.log
+.DS_Store
+.env
+.env.local
+.env*.local

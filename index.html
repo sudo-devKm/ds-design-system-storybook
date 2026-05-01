@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DS Design System — Storybook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Design Tokens ─────────────────────────────────── */
+:root{
+  --p50:#eef2ff;--p100:#e0e7ff;--p200:#c7d2fe;--p300:#a5b4fc;
+  --p400:#818cf8;--p500:#6366f1;--p600:#4f46e5;--p700:#4338ca;
+  --p800:#3730a3;--p900:#312e81;
+  --n0:#fff;--n50:#f8fafc;--n100:#f1f5f9;--n200:#e2e8f0;
+  --n300:#cbd5e1;--n400:#94a3b8;--n500:#64748b;--n600:#475569;
+  --n700:#334155;--n800:#1e293b;--n900:#0f172a;
+  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--info:#3b82f6;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:8px;--radius-xl:12px;--radius-full:9999px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.05);
+  --transition:200ms ease;
+  --sidebar-w:260px;
+  --font:'Inter',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--n50);color:var(--n900);display:flex;min-height:100vh;font-size:15px;line-height:1.6}
+
+/* ── Sidebar ────────────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--n0);border-right:1px solid var(--n200);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;
+}
+.sidebar-brand{
+  padding:20px 20px 16px;border-bottom:1px solid var(--n100);
+}
+.sidebar-brand h1{font-size:14px;font-weight:700;color:var(--n900);letter-spacing:-.01em}
+.sidebar-brand p{font-size:11px;color:var(--n500);margin-top:2px}
+.sidebar-version{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--p50);color:var(--p700);
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--radius-full);
+  margin-top:8px;letter-spacing:.03em;text-transform:uppercase;
+}
+.sidebar-section{padding:16px 12px 4px;font-size:10px;font-weight:700;color:var(--n400);letter-spacing:.08em;text-transform:uppercase}
+.sidebar-nav{list-style:none;padding:0 8px 8px}
+.sidebar-nav li a{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 12px;border-radius:var(--radius-md);
+  font-size:13px;font-weight:500;color:var(--n600);
+  text-decoration:none;transition:all var(--transition);
+}
+.sidebar-nav li a:hover{background:var(--n100);color:var(--n900)}
+.sidebar-nav li a.active{background:var(--p50);color:var(--p700);font-weight:600}
+.sidebar-nav li a .nav-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--n300);flex-shrink:0;
+}
+.sidebar-nav li a.active .nav-dot{background:var(--p500)}
+
+/* ── Main ───────────────────────────────────────────── */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Top bar ────────────────────────────────────────── */
+.topbar{
+  background:var(--n0);border-bottom:1px solid var(--n200);
+  padding:0 32px;height:52px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-breadcrumb{font-size:13px;color:var(--n500);display:flex;align-items:center;gap:6px}
+.topbar-breadcrumb span{color:var(--n900);font-weight:600}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--n100);border:1px solid var(--n200);
+  padding:4px 10px;border-radius:var(--radius-full);
+  font-size:12px;font-weight:500;color:var(--n600);
+}
+.topbar-badge svg{width:12px;height:12px}
+
+/* ── Content ────────────────────────────────────────── */
+.content{padding:40px 40px 80px;max-width:960px}
+.page{display:none}
+.page.active{display:block}
+
+/* ── Page headers ───────────────────────────────────── */
+.page-header{margin-bottom:40px;padding-bottom:28px;border-bottom:1px solid var(--n200)}
+.page-title{font-size:28px;font-weight:700;color:var(--n900);letter-spacing:-.02em;margin-bottom:8px}
+.page-desc{font-size:15px;color:var(--n600);line-height:1.65;max-width:600px}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--n100);border:1px solid var(--n200);padding:3px 10px;border-radius:var(--radius-full);font-size:12px;font-weight:500;color:var(--n600)}
+
+/* ── Story section ──────────────────────────────────── */
+.story-section{margin-bottom:44px}
+.story-label{font-size:11px;font-weight:700;color:var(--n400);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.story-title{font-size:17px;font-weight:600;color:var(--n900);margin-bottom:6px}
+.story-desc{font-size:13px;color:var(--n500);margin-bottom:16px;line-height:1.6}
+
+/* ── Canvas ─────────────────────────────────────────── */
+.canvas{
+  background:var(--n0);border:1px solid var(--n200);border-radius:var(--radius-xl);
+  padding:32px;position:relative;overflow:hidden;
+}
+.canvas-label{
+  position:absolute;top:12px;right:14px;
+  font-size:10px;font-weight:600;color:var(--n400);letter-spacing:.05em;text-transform:uppercase;
+}
+.canvas-dark{background:var(--n900);border-color:var(--n700)}
+.canvas-grid{background-image:radial-gradient(var(--n200) 1px,transparent 1px);background-size:20px 20px}
+
+/* ── Code block ─────────────────────────────────────── */
+.code-block{
+  background:var(--n900);border-radius:var(--radius-lg);
+  padding:18px 20px;margin-top:10px;overflow-x:auto;
+}
+.code-block code{font-family:var(--mono);font-size:13px;color:#a5b4fc;line-height:1.7}
+.code-block .kw{color:#f472b6}.code-block .attr{color:#86efac}
+.code-block .val{color:#fbbf24}.code-block .cm{color:#64748b;font-style:italic}
+
+/* ── DS Components ──────────────────────────────────── */
+
+/* Button */
+.ds-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font);font-weight:500;font-size:14px;
+  border:1.5px solid transparent;border-radius:var(--radius-md);
+  cursor:pointer;transition:all var(--transition);white-space:nowrap;
+  outline:none;position:relative;overflow:hidden;letter-spacing:.01em;
+}
+.ds-btn:focus-visible{outline:2px solid var(--p500);outline-offset:3px}
+.ds-btn-sm{font-size:12px;padding:4px 12px;height:32px}
+.ds-btn-md{padding:8px 16px;height:40px}
+.ds-btn-lg{font-size:16px;padding:12px 24px;height:48px}
+.ds-btn-primary{background:var(--p600);border-color:var(--p600);color:#fff}
+.ds-btn-primary:hover{background:var(--p700);border-color:var(--p700);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.ds-btn-secondary{background:transparent;border-color:var(--p600);color:var(--p600)}
+.ds-btn-secondary:hover{background:var(--p50);transform:translateY(-1px)}
+.ds-btn-ghost{background:transparent;border-color:transparent;color:var(--n700)}
+.ds-btn-ghost:hover{background:var(--n100)}
+.ds-btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.ds-btn-danger:hover{background:#dc2626;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.ds-btn-success{background:var(--success);border-color:var(--success);color:#fff}
+.ds-btn-success:hover{background:#16a34a;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.ds-btn:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.ds-btn-loading .btn-spinner{
+  width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Input */
+.ds-field{display:flex;flex-direction:column;gap:4px}
+.ds-label{font-size:13px;font-weight:500;color:var(--n800)}
+.ds-label sup{color:var(--danger);margin-left:1px}
+.ds-input-wrap{position:relative;display:flex;align-items:center}
+.ds-input{
+  width:100%;font-family:var(--font);font-size:14px;
+  color:var(--n900);background:var(--n0);
+  border:1.5px solid var(--n300);border-radius:var(--radius-md);
+  padding:8px 12px;height:40px;outline:none;
+  transition:border-color var(--transition),box-shadow var(--transition);
+}
+.ds-input::placeholder{color:var(--n400)}
+.ds-input:focus{border-color:var(--p500);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.ds-input.error{border-color:var(--danger)}
+.ds-input.error:focus{box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.ds-input:disabled{background:var(--n100);color:var(--n400);cursor:not-allowed}
+.ds-hint{font-size:12px;color:var(--n500)}
+.ds-error{font-size:12px;color:var(--danger);display:flex;align-items:center;gap:4px}
+.ds-prefix{position:absolute;left:10px;color:var(--n400);display:flex;align-items:center;width:16px;height:16px}
+.ds-prefix~.ds-input{padding-left:34px}
+
+/* Badge */
+.ds-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  border-radius:var(--radius-sm);padding:3px 8px;
+}
+.ds-badge-pill{border-radius:var(--radius-full)}
+.ds-badge-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;flex-shrink:0}
+.badge-primary{background:var(--p100);color:var(--p800)}
+.badge-secondary{background:var(--n100);color:var(--n700)}
+.badge-success{background:#dcfce7;color:#15803d}
+.badge-warning{background:#fef9c3;color:#a16207}
+.badge-danger{background:#fee2e2;color:#b91c1c}
+.badge-info{background:#dbeafe;color:#1d4ed8}
+.badge-neutral{background:var(--n200);color:var(--n600)}
+
+/* Card */
+.ds-card{
+  background:var(--n0);border-radius:var(--radius-xl);overflow:hidden;
+  border:1px solid var(--n200);transition:all var(--transition);
+}
+.ds-card-flat{box-shadow:none}
+.ds-card-raised{box-shadow:var(--shadow-md)}
+.ds-card-floating{box-shadow:var(--shadow-lg)}
+.ds-card-hoverable:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.ds-card-header{padding:16px 20px;border-bottom:1px solid var(--n200);font-weight:600;font-size:15px;color:var(--n900)}
+.ds-card-body{padding:20px}
+.ds-card-footer{padding:12px 20px;border-top:1px solid var(--n200);background:var(--n50);font-size:13px;color:var(--n500)}
+
+/* ── Token visuals ──────────────────────────────────── */
+.token-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.token-swatch{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--n200)}
+.swatch-color{height:52px}
+.swatch-info{padding:8px;background:var(--n0)}
+.swatch-name{font-size:10px;font-family:var(--mono);color:var(--n600);word-break:break-all;line-height:1.3}
+.swatch-hex{font-size:10px;font-family:var(--mono);color:var(--n400);margin-top:2px}
+.type-scale-row{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--n100)}
+.type-scale-token{font-family:var(--mono);font-size:11px;color:var(--n400);min-width:160px;flex-shrink:0}
+.space-row{display:flex;align-items:center;gap:12px;padding:6px 0}
+.space-bar{height:16px;background:var(--p500);border-radius:2px;min-width:4px;transition:width .3s}
+.space-meta{font-family:var(--mono);font-size:11px;color:var(--n400)}
+.radius-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:4px}
+.radius-demo{display:flex;flex-direction:column;align-items:center;gap:8px}
+.radius-box{width:56px;height:56px;background:var(--p100);border:2px solid var(--p400)}
+.radius-label{font-family:var(--mono);font-size:10px;color:var(--n500)}
+
+/* ── Form demo ──────────────────────────────────────── */
+.form-demo{display:flex;flex-direction:column;gap:16px;max-width:400px}
+.form-row{display:flex;gap:12px}
+.form-row .ds-field{flex:1}
+
+/* ── Flex helpers ───────────────────────────────────── */
+.flex{display:flex}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}
+.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-6{gap:24px}
+.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}
+.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}
+.divider{height:1px;background:var(--n200);margin:32px 0}
+
+/* ── Welcome hero ───────────────────────────────────── */
+.hero{
+  background:linear-gradient(135deg,var(--p600) 0%,var(--p800) 100%);
+  border-radius:var(--radius-xl);padding:40px;color:#fff;margin-bottom:32px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.06);pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:-60px;right:60px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.04);pointer-events:none;
+}
+.hero h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.hero p{font-size:14px;opacity:.8;max-width:480px;line-height:1.65}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-tag{
+  background:rgba(255,255,255,.15);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.2);border-radius:var(--radius-full);
+  padding:4px 12px;font-size:12px;font-weight:500;color:#fff;
+}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--n0);border:1px solid var(--n200);border-radius:var(--radius-xl);padding:20px;text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:var(--p600);letter-spacing:-.02em}
+.stat-lbl{font-size:12px;color:var(--n500);margin-top:4px;font-weight:500}
+.component-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.component-card{
+  background:var(--n0);border:1px solid var(--n200);border-radius:var(--radius-lg);
+  padding:16px;cursor:pointer;transition:all var(--transition);text-align:left;
+}
+.component-card:hover{border-color:var(--p300);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.component-card-icon{
+  width:36px;height:36px;background:var(--p50);border-radius:var(--radius-md);
+  display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+  color:var(--p600);
+}
+.component-card-name{font-size:14px;font-weight:600;color:var(--n900)}
+.component-card-desc{font-size:12px;color:var(--n500);margin-top:3px}
+
+/* ── Controls panel ─────────────────────────────────── */
+.controls-panel{
+  background:var(--n50);border:1px solid var(--n200);border-radius:var(--radius-lg);
+  padding:16px;margin-top:16px;
+}
+.controls-panel h4{font-size:12px;font-weight:700;color:var(--n500);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.control-row{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--n100)}
+.control-row:last-child{border-bottom:none}
+.control-name{font-size:12px;font-family:var(--mono);color:var(--n600);min-width:100px}
+.control-type{font-size:11px;color:var(--n400);min-width:60px}
+.control-value select,.control-value input[type=text]{
+  font-family:var(--font);font-size:12px;border:1px solid var(--n200);
+  border-radius:var(--radius-sm);padding:3px 8px;background:var(--n0);
+  color:var(--n800);outline:none;
+}
+.control-value select:focus,.control-value input[type=text]:focus{border-color:var(--p400)}
+.control-value input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:var(--p600)}
+
+/* ── Live preview area ──────────────────────────────── */
+.live-preview{
+  background:var(--n0);border:1px solid var(--n200);border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+  padding:40px 32px;min-height:120px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;
+}
+.code-tabs{background:var(--n900);border-radius:0 0 var(--radius-xl) var(--radius-xl);overflow:hidden}
+.code-tab-bar{display:flex;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.code-tab{
+  font-size:12px;font-weight:500;color:rgba(255,255,255,.4);
+  padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;
+}
+.code-tab.active{color:#a5b4fc;border-bottom-color:#a5b4fc}
+.code-content{display:none;padding:16px 20px}
+.code-content.active{display:block}
+.code-content pre{font-family:var(--mono);font-size:13px;color:#a5b4fc;line-height:1.7;white-space:pre-wrap}
+.kw{color:#f472b6}.attr{color:#86efac}.val{color:#fbbf24}.cm{color:#475569}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .content{padding:20px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <h1>⬡ DS Design System</h1>
+    <p>Stencil + Angular + Storybook</p>
+    <div class="sidebar-version">v1.0.0</div>
+  </div>
+
+  <div class="sidebar-section">Introduction</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" class="active" data-page="welcome"><span class="nav-dot"></span>Welcome</a></li>
+    <li><a href="#" data-page="getting-started"><span class="nav-dot"></span>Getting Started</a></li>
+  </ul>
+
+  <div class="sidebar-section">Design Tokens</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" data-page="colors"><span class="nav-dot"></span>Colors</a></li>
+    <li><a href="#" data-page="typography"><span class="nav-dot"></span>Typography</a></li>
+    <li><a href="#" data-page="spacing"><span class="nav-dot"></span>Spacing &amp; Radius</a></li>
+  </ul>
+
+  <div class="sidebar-section">Components</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" data-page="button"><span class="nav-dot"></span>Button</a></li>
+    <li><a href="#" data-page="input"><span class="nav-dot"></span>Input</a></li>
+    <li><a href="#" data-page="badge"><span class="nav-dot"></span>Badge</a></li>
+    <li><a href="#" data-page="card"><span class="nav-dot"></span>Card</a></li>
+  </ul>
+
+  <div class="sidebar-section">Patterns</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" data-page="forms"><span class="nav-dot"></span>Form Patterns</a></li>
+  </ul>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb" id="breadcrumb">
+      DS Design System &rsaquo; <span>Welcome</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Stencil 4 · Angular 17 · pnpm 9
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- WELCOME PAGE -->
+    <div class="page active" id="page-welcome">
+      <div class="hero">
+        <h2>DS Design System</h2>
+        <p>A production-ready component library built with Stencil web components, documented with Storybook, and seamlessly integrated with Angular — managed with pnpm workspaces.</p>
+        <div class="hero-tags">
+          <span class="hero-tag">🧱 Stencil Web Components</span>
+          <span class="hero-tag">📖 Storybook 8</span>
+          <span class="hero-tag">🅰️ Angular 17</span>
+          <span class="hero-tag">📦 pnpm Workspaces</span>
+          <span class="hero-tag">🎨 CSS Design Tokens</span>
+          <span class="hero-tag">♿ WCAG 2.1 AA</span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">Components</div></div>
+        <div class="stat-card"><div class="stat-num">60+</div><div class="stat-lbl">Design Tokens</div></div>
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Packages</div></div>
+        <div class="stat-card"><div class="stat-num">100%</div><div class="stat-lbl">TypeScript</div></div>
+      </div>
+
+      <div class="story-section">
+        <div class="story-label">Components</div>
+        <div class="component-grid">
+          <button class="component-card" onclick="navigate('button')">
+            <div class="component-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="3"/></svg></div>
+            <div class="component-card-name">ds-button</div>
+            <div class="component-card-desc">5 variants · 3 sizes · loading state</div>
+          </button>
+          <button class="component-card" onclick="navigate('input')">
+            <div class="component-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 12h8M8 8h4"/></svg></div>
+            <div class="component-card-name">ds-input</div>
+            <div class="component-card-desc">Label · hint · error · password toggle</div>
+          </button>
+          <button class="component-card" onclick="navigate('badge')">
+            <div class="component-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div class="component-card-name">ds-badge</div>
+            <div class="component-card-desc">7 variants · pill · status dot</div>
+          </button>
+          <button class="component-card" onclick="navigate('card')">
+            <div class="component-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20"/></svg></div>
+            <div class="component-card-name">ds-card</div>
+            <div class="component-card-desc">3 elevations · named slots · hover</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GETTING STARTED PAGE -->
+    <div class="page" id="page-getting-started">
+      <div class="page-header">
+        <div class="page-title">Getting Started</div>
+        <div class="page-desc">Set up the design system monorepo with pnpm in minutes.</div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Prerequisites</div>
+        <div class="code-block"><code>node &gt;= 18.x&nbsp;&nbsp;&nbsp;<span class="cm"># required</span>
+pnpm &gt;= 9.x&nbsp;&nbsp;&nbsp;<span class="cm"># workspace manager</span></code></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">1. Install dependencies</div>
+        <div class="code-block"><code><span class="cm"># Install pnpm globally</span>
+npm install -g pnpm@latest
+
+<span class="cm"># Install all workspace packages</span>
+pnpm install</code></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">2. Build the design system</div>
+        <div class="code-block"><code>pnpm build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># compile @ds/components</span>
+pnpm build:all&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># build all packages</span></code></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">3. Angular integration</div>
+        <div class="code-block"><code><span class="cm">// app.module.ts</span>
+<span class="kw">import</span> { NgModule, <span class="attr">CUSTOM_ELEMENTS_SCHEMA</span> } <span class="kw">from</span> <span class="val">'@angular/core'</span>;
+<span class="kw">import</span> { defineCustomElements } <span class="kw">from</span> <span class="val">'@ds/components/loader'</span>;
+
+defineCustomElements(window);
+
+<span class="attr">@NgModule</span>({ schemas: [CUSTOM_ELEMENTS_SCHEMA] })
+<span class="kw">export class</span> AppModule {}</code></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">4. Use in Angular templates</div>
+        <div class="code-block"><code><span class="kw">&lt;ds-button</span> <span class="attr">variant</span>=<span class="val">"primary"</span>
+  [attr.loading]=<span class="val">"isLoading || null"</span>
+  <span class="attr">(dsClick)</span>=<span class="val">"handleClick()"</span><span class="kw">&gt;</span>Submit<span class="kw">&lt;/ds-button&gt;</span>
+
+<span class="kw">&lt;ds-input</span> <span class="attr">label</span>=<span class="val">"Email"</span> <span class="attr">type</span>=<span class="val">"email"</span>
+  [attr.error]=<span class="val">"emailError || null"</span>
+  <span class="attr">(dsInput)</span>=<span class="val">"onEmail($event)"</span><span class="kw">&gt;&lt;/ds-input&gt;</span></code></div>
+      </div>
+    </div>
+
+    <!-- COLORS PAGE -->
+    <div class="page" id="page-colors">
+      <div class="page-header">
+        <div class="page-title">Colors</div>
+        <div class="page-desc">All color tokens are CSS custom properties. Import the global stylesheet to use them everywhere.</div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Primary</div>
+        <div class="token-grid" id="primary-swatches"></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Neutral</div>
+        <div class="token-grid" id="neutral-swatches"></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Semantic</div>
+        <div class="token-grid" id="semantic-swatches"></div>
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY PAGE -->
+    <div class="page" id="page-typography">
+      <div class="page-header">
+        <div class="page-title">Typography</div>
+        <div class="page-desc">Type scale, weights, and line heights as CSS custom properties.</div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Type Scale</div>
+        <div class="canvas">
+          <div id="type-scale-rows"></div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Font Weights</div>
+        <div class="canvas">
+          <div style="display:flex;flex-direction:column;gap:10px" id="weight-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPACING PAGE -->
+    <div class="page" id="page-spacing">
+      <div class="page-header">
+        <div class="page-title">Spacing &amp; Radius</div>
+        <div class="page-desc">8-point spacing scale and border radius tokens.</div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Spacing Scale</div>
+        <div class="canvas">
+          <div id="space-rows"></div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Border Radius</div>
+        <div class="canvas">
+          <div class="radius-row" id="radius-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUTTON PAGE -->
+    <div class="page" id="page-button">
+      <div class="page-header">
+        <div class="page-title">ds-button</div>
+        <div class="page-desc">Versatile button supporting 5 variants, 3 sizes, loading/disabled states, and optional icons.</div>
+        <div class="tag-row">
+          <span class="tag">Web Component</span>
+          <span class="tag">Shadow DOM</span>
+          <span class="tag">TypeScript</span>
+          <span class="tag">WCAG 2.1 AA</span>
+        </div>
+      </div>
+
+      <!-- Interactive controls -->
+      <div class="story-section">
+        <div class="story-label">Interactive</div>
+        <div class="live-preview" id="btn-preview">
+          <button class="ds-btn ds-btn-md ds-btn-primary" id="live-btn">Button</button>
+        </div>
+        <div class="code-tabs">
+          <div class="code-tab-bar">
+            <div class="code-tab active" onclick="switchTab(this,'btn-html')">HTML</div>
+            <div class="code-tab" onclick="switchTab(this,'btn-ng')">Angular</div>
+          </div>
+          <div class="code-content active" id="btn-html"><pre id="btn-code-html"></pre></div>
+          <div class="code-content" id="btn-ng"><pre id="btn-code-ng"></pre></div>
+        </div>
+        <div class="controls-panel">
+          <h4>Controls</h4>
+          <div class="control-row">
+            <span class="control-name">variant</span>
+            <span class="control-type">select</span>
+            <div class="control-value">
+              <select id="ctrl-variant" onchange="updateBtn()">
+                <option>primary</option><option>secondary</option>
+                <option>ghost</option><option>danger</option><option>success</option>
+              </select>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-name">size</span>
+            <span class="control-type">select</span>
+            <div class="control-value">
+              <select id="ctrl-size" onchange="updateBtn()">
+                <option>sm</option><option selected>md</option><option>lg</option>
+              </select>
+            </div>
+          </div>
+          <div class="control-row">
+            <span class="control-name">label</span>
+            <span class="control-type">text</span>
+            <div class="control-value"><input type="text" id="ctrl-label" value="Button" oninput="updateBtn()"/></div>
+          </div>
+          <div class="control-row">
+            <span class="control-name">loading</span>
+            <span class="control-type">boolean</span>
+            <div class="control-value"><input type="checkbox" id="ctrl-loading" onchange="updateBtn()"/></div>
+          </div>
+          <div class="control-row">
+            <span class="control-name">disabled</span>
+            <span class="control-type">boolean</span>
+            <div class="control-value"><input type="checkbox" id="ctrl-disabled" onchange="updateBtn()"/></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-section">
+        <div class="story-title">All Variants</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-3 items-center">
+            <button class="ds-btn ds-btn-md ds-btn-primary">Primary</button>
+            <button class="ds-btn ds-btn-md ds-btn-secondary">Secondary</button>
+            <button class="ds-btn ds-btn-md ds-btn-ghost">Ghost</button>
+            <button class="ds-btn ds-btn-md ds-btn-danger">Danger</button>
+            <button class="ds-btn ds-btn-md ds-btn-success">Success</button>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Sizes</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-3 items-center">
+            <button class="ds-btn ds-btn-sm ds-btn-primary">Small</button>
+            <button class="ds-btn ds-btn-md ds-btn-primary">Medium</button>
+            <button class="ds-btn ds-btn-lg ds-btn-primary">Large</button>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">States</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-3 items-center">
+            <button class="ds-btn ds-btn-md ds-btn-primary ds-btn-loading"><span class="btn-spinner"></span>Loading</button>
+            <button class="ds-btn ds-btn-md ds-btn-primary" disabled>Disabled</button>
+            <button class="ds-btn ds-btn-md ds-btn-secondary" disabled>Disabled</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT PAGE -->
+    <div class="page" id="page-input">
+      <div class="page-header">
+        <div class="page-title">ds-input</div>
+        <div class="page-desc">Accessible text input with label, hint, error validation, prefix icons, and built-in password visibility toggle.</div>
+        <div class="tag-row">
+          <span class="tag">Web Component</span><span class="tag">Shadow DOM</span><span class="tag">ARIA</span>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Default</div>
+        <div class="canvas">
+          <div style="max-width:340px">
+            <div class="ds-field">
+              <label class="ds-label">Username</label>
+              <div class="ds-input-wrap"><input class="ds-input" placeholder="Enter username"/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">With Hint</div>
+        <div class="canvas">
+          <div style="max-width:340px">
+            <div class="ds-field">
+              <label class="ds-label">Email Address <sup>*</sup></label>
+              <div class="ds-input-wrap"><input class="ds-input" type="email" placeholder="you@example.com"/></div>
+              <span class="ds-hint">We'll never share your email with anyone.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">With Error</div>
+        <div class="canvas">
+          <div style="max-width:340px">
+            <div class="ds-field">
+              <label class="ds-label">Password <sup>*</sup></label>
+              <div class="ds-input-wrap"><input class="ds-input error" type="password" value="abc"/></div>
+              <span class="ds-error"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Password must be at least 8 characters.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">With Prefix Icon</div>
+        <div class="canvas">
+          <div style="max-width:340px;display:flex;flex-direction:column;gap:12px">
+            <div class="ds-field">
+              <label class="ds-label">Search</label>
+              <div class="ds-input-wrap">
+                <span class="ds-prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input class="ds-input" placeholder="Search components..."/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Disabled</div>
+        <div class="canvas">
+          <div style="max-width:340px">
+            <div class="ds-field">
+              <label class="ds-label">Disabled field</label>
+              <div class="ds-input-wrap"><input class="ds-input" value="Read-only value" disabled/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BADGE PAGE -->
+    <div class="page" id="page-badge">
+      <div class="page-header">
+        <div class="page-title">ds-badge</div>
+        <div class="page-desc">Status labels, tags, and notification indicators. Supports 7 semantic variants, pill shape, and a status dot.</div>
+        <div class="tag-row"><span class="tag">Web Component</span><span class="tag">Shadow DOM</span></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">All Variants</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="ds-badge badge-primary">Primary</span>
+            <span class="ds-badge badge-secondary">Secondary</span>
+            <span class="ds-badge badge-success">Success</span>
+            <span class="ds-badge badge-warning">Warning</span>
+            <span class="ds-badge badge-danger">Danger</span>
+            <span class="ds-badge badge-info">Info</span>
+            <span class="ds-badge badge-neutral">Neutral</span>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">With Dot</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="ds-badge badge-success ds-badge-dot">Active</span>
+            <span class="ds-badge badge-warning ds-badge-dot">Pending</span>
+            <span class="ds-badge badge-danger ds-badge-dot">Blocked</span>
+            <span class="ds-badge badge-neutral ds-badge-dot">Unknown</span>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Pill Style</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="ds-badge badge-success ds-badge-pill ds-badge-dot">Online</span>
+            <span class="ds-badge badge-warning ds-badge-pill ds-badge-dot">Away</span>
+            <span class="ds-badge badge-danger ds-badge-pill ds-badge-dot">Offline</span>
+            <span class="ds-badge badge-primary ds-badge-pill">New</span>
+            <span class="ds-badge badge-info ds-badge-pill">Beta</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD PAGE -->
+    <div class="page" id="page-card">
+      <div class="page-header">
+        <div class="page-title">ds-card</div>
+        <div class="page-desc">Surface container with 3 elevation levels, header/footer named slots, and optional hover lift effect.</div>
+        <div class="tag-row"><span class="tag">Web Component</span><span class="tag">Shadow DOM</span><span class="tag">Slots</span></div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Elevations</div>
+        <div class="canvas">
+          <div class="flex flex-wrap gap-4">
+            <div class="ds-card ds-card-flat" style="width:200px">
+              <div class="ds-card-body"><strong>Flat</strong><p style="font-size:13px;color:var(--n500);margin-top:4px">No shadow</p></div>
+            </div>
+            <div class="ds-card ds-card-raised" style="width:200px">
+              <div class="ds-card-body"><strong>Raised</strong><p style="font-size:13px;color:var(--n500);margin-top:4px">Default shadow</p></div>
+            </div>
+            <div class="ds-card ds-card-floating" style="width:200px">
+              <div class="ds-card-body"><strong>Floating</strong><p style="font-size:13px;color:var(--n500);margin-top:4px">Large shadow</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">With Header &amp; Footer</div>
+        <div class="canvas">
+          <div class="ds-card ds-card-raised" style="max-width:360px">
+            <div class="ds-card-header">User Profile</div>
+            <div class="ds-card-body">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:44px;height:44px;border-radius:50%;background:var(--p100);display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>
+                <div>
+                  <div style="font-weight:600;color:var(--n900)">Alex Johnson</div>
+                  <div style="font-size:13px;color:var(--n500)">alex@example.com</div>
+                </div>
+                <span class="ds-badge badge-success ds-badge-pill ds-badge-dot" style="margin-left:auto">Active</span>
+              </div>
+            </div>
+            <div class="ds-card-footer">Last seen 2 minutes ago</div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Hoverable</div>
+        <div class="canvas canvas-grid">
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div class="ds-card ds-card-raised ds-card-hoverable" style="width:180px;cursor:pointer">
+              <div class="ds-card-body" style="text-align:center;padding:24px 20px">
+                <div style="font-size:28px;margin-bottom:8px">🚀</div>
+                <div style="font-weight:600">Deploy</div>
+                <div style="font-size:12px;color:var(--n500);margin-top:4px">Hover me</div>
+              </div>
+            </div>
+            <div class="ds-card ds-card-raised ds-card-hoverable" style="width:180px;cursor:pointer">
+              <div class="ds-card-body" style="text-align:center;padding:24px 20px">
+                <div style="font-size:28px;margin-bottom:8px">📊</div>
+                <div style="font-weight:600">Analytics</div>
+                <div style="font-size:12px;color:var(--n500);margin-top:4px">Hover me</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMS PAGE -->
+    <div class="page" id="page-forms">
+      <div class="page-header">
+        <div class="page-title">Form Patterns</div>
+        <div class="page-desc">Common form compositions using design system components.</div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Registration Form</div>
+        <div class="canvas">
+          <div class="ds-card ds-card-raised" style="max-width:420px">
+            <div class="ds-card-header">Create your account</div>
+            <div class="ds-card-body">
+              <div class="form-demo">
+                <div class="ds-field">
+                  <label class="ds-label">Full Name <sup>*</sup></label>
+                  <div class="ds-input-wrap"><input class="ds-input" placeholder="John Doe"/></div>
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label">Email Address <sup>*</sup></label>
+                  <div class="ds-input-wrap"><input class="ds-input" type="email" placeholder="you@example.com"/></div>
+                  <span class="ds-hint">We'll never share your email.</span>
+                </div>
+                <div class="ds-field">
+                  <label class="ds-label">Password <sup>*</sup></label>
+                  <div class="ds-input-wrap"><input class="ds-input error" type="password" value="abc"/></div>
+                  <span class="ds-error"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Must be at least 8 characters.</span>
+                </div>
+                <button class="ds-btn ds-btn-md ds-btn-primary" style="width:100%;justify-content:center">Create Account</button>
+              </div>
+            </div>
+            <div class="ds-card-footer" style="text-align:center">Already have an account? <a href="#" style="color:var(--p600);text-decoration:none;font-weight:500">Sign in</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="story-section">
+        <div class="story-title">Search &amp; Filter Bar</div>
+        <div class="canvas">
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <div class="ds-field" style="flex:1;min-width:200px">
+              <label class="ds-label">Search</label>
+              <div class="ds-input-wrap">
+                <span class="ds-prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input class="ds-input" placeholder="Search..."/>
+              </div>
+            </div>
+            <button class="ds-btn ds-btn-md ds-btn-secondary">Filter</button>
+            <button class="ds-btn ds-btn-md ds-btn-primary">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+/* ── Navigation ─────────────────────────────────────── */
+const pages={
+  'welcome':'DS Design System › Welcome',
+  'getting-started':'DS Design System › Getting Started',
+  'colors':'Design Tokens › Colors',
+  'typography':'Design Tokens › Typography',
+  'spacing':'Design Tokens › Spacing & Radius',
+  'button':'Components › ds-button',
+  'input':'Components › ds-input',
+  'badge':'Components › ds-badge',
+  'card':'Components › ds-card',
+  'forms':'Patterns › Form Patterns',
+};
+
+function navigate(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  const lnk=document.querySelector(`.sidebar-nav a[data-page="${id}"]`);
+  if(lnk)lnk.classList.add('active');
+  const bc=document.getElementById('breadcrumb');
+  if(bc){
+    const parts=(pages[id]||id).split('›');
+    bc.innerHTML=parts.slice(0,-1).join('›')+' &rsaquo; <span>'+parts[parts.length-1].trim()+'</span>';
+  }
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.sidebar-nav a[data-page]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.page)});
+});
+
+/* ── Color swatches ─────────────────────────────────── */
+const primary=[
+  ['--ds-color-primary-50','#eef2ff'],['--ds-color-primary-100','#e0e7ff'],
+  ['--ds-color-primary-200','#c7d2fe'],['--ds-color-primary-300','#a5b4fc'],
+  ['--ds-color-primary-400','#818cf8'],['--ds-color-primary-500','#6366f1'],
+  ['--ds-color-primary-600','#4f46e5'],['--ds-color-primary-700','#4338ca'],
+  ['--ds-color-primary-800','#3730a3'],['--ds-color-primary-900','#312e81'],
+];
+const neutral=[
+  ['--ds-color-neutral-0','#ffffff'],['--ds-color-neutral-50','#f8fafc'],
+  ['--ds-color-neutral-100','#f1f5f9'],['--ds-color-neutral-200','#e2e8f0'],
+  ['--ds-color-neutral-300','#cbd5e1'],['--ds-color-neutral-400','#94a3b8'],
+  ['--ds-color-neutral-500','#64748b'],['--ds-color-neutral-600','#475569'],
+  ['--ds-color-neutral-700','#334155'],['--ds-color-neutral-800','#1e293b'],
+  ['--ds-color-neutral-900','#0f172a'],
+];
+const semantic=[
+  ['--ds-color-success-500','#22c55e'],['--ds-color-success-600','#16a34a'],
+  ['--ds-color-warning-500','#f59e0b'],['--ds-color-warning-600','#d97706'],
+  ['--ds-color-danger-500','#ef4444'],['--ds-color-danger-600','#dc2626'],
+  ['--ds-color-info-500','#3b82f6'],['--ds-color-info-600','#2563eb'],
+];
+function renderSwatches(data,id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=data.map(([token,hex])=>`
+    <div class="token-swatch">
+      <div class="swatch-color" style="background:${hex}"></div>
+      <div class="swatch-info">
+        <div class="swatch-name">${token.replace('--ds-color-','')}</div>
+        <div class="swatch-hex">${hex}</div>
+      </div>
+    </div>`).join('');
+}
+renderSwatches(primary,'primary-swatches');
+renderSwatches(neutral,'neutral-swatches');
+renderSwatches(semantic,'semantic-swatches');
+
+/* ── Typography ─────────────────────────────────────── */
+const typeScale=[
+  ['--ds-font-size-xs','0.75rem / 12px','Caption, labels'],
+  ['--ds-font-size-sm','0.875rem / 14px','Body small, hints'],
+  ['--ds-font-size-md','1rem / 16px','Body default'],
+  ['--ds-font-size-lg','1.125rem / 18px','Lead paragraph'],
+  ['--ds-font-size-xl','1.25rem / 20px','Subheading'],
+  ['--ds-font-size-2xl','1.5rem / 24px','Section heading'],
+  ['--ds-font-size-3xl','1.875rem / 30px','Page heading'],
+];
+const tsEl=document.getElementById('type-scale-rows');
+if(tsEl)tsEl.innerHTML=typeScale.map(([tok,val,sample])=>`
+  <div class="type-scale-row">
+    <div class="type-scale-token">${tok}</div>
+    <div style="font-size:${val.split(' ')[0]};color:var(--n900)">${sample}</div>
+    <div style="font-size:11px;color:var(--n400);font-family:var(--mono);margin-left:auto">${val}</div>
+  </div>`).join('');
+
+const weights=[[400,'Regular — The quick brown fox'],[500,'Medium — The quick brown fox'],[600,'Semibold — The quick brown fox'],[700,'Bold — The quick brown fox']];
+const wEl=document.getElementById('weight-rows');
+if(wEl)wEl.innerHTML=weights.map(([w,s])=>`
+  <div style="display:flex;align-items:baseline;gap:16px">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--n400);min-width:80px">${w}</div>
+    <div style="font-weight:${w};font-size:16px;color:var(--n900)">${s}</div>
+  </div>`).join('');
+
+/* ── Spacing ─────────────────────────────────────────── */
+const spaces=[
+  ['--ds-space-1','4px',4],['--ds-space-2','8px',8],['--ds-space-3','12px',12],
+  ['--ds-space-4','16px',16],['--ds-space-5','20px',20],['--ds-space-6','24px',24],
+  ['--ds-space-8','32px',32],['--ds-space-10','40px',40],['--ds-space-12','48px',48],
+  ['--ds-space-16','64px',64],
+];
+const spEl=document.getElementById('space-rows');
+if(spEl)spEl.innerHTML=spaces.map(([tok,val,px])=>`
+  <div class="space-row">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--n400);min-width:140px">${tok}</div>
+    <div class="space-bar" style="width:${px}px"></div>
+    <div class="space-meta">${val}</div>
+  </div>`).join('');
+
+const radii=[['sm','4px','var(--radius-sm)'],['md','6px','var(--radius-md)'],['lg','8px','var(--radius-lg)'],['xl','12px','var(--radius-xl)'],['full','9999px','var(--radius-full)']];
+const rEl=document.getElementById('radius-row');
+if(rEl)rEl.innerHTML=radii.map(([name,val,css])=>`
+  <div class="radius-demo">
+    <div class="radius-box" style="border-radius:${css}"></div>
+    <div class="radius-label">${name}<br/>${val}</div>
+  </div>`).join('');
+
+/* ── Live button preview ─────────────────────────────── */
+function updateBtn(){
+  const variant=document.getElementById('ctrl-variant')?.value||'primary';
+  const size=document.getElementById('ctrl-size')?.value||'md';
+  const label=document.getElementById('ctrl-label')?.value||'Button';
+  const loading=document.getElementById('ctrl-loading')?.checked;
+  const disabled=document.getElementById('ctrl-disabled')?.checked;
+  const btn=document.getElementById('live-btn');
+  if(!btn)return;
+  btn.className=`ds-btn ds-btn-${size} ds-btn-${variant}${loading?' ds-btn-loading':''}`;
+  btn.disabled=disabled||loading;
+  btn.innerHTML=loading?`<span class="btn-spinner"></span>${label}`:label;
+  const htmlCode=`<ds-button\n  variant="${variant}"\n  size="${size}"${loading?'\n  loading':''  }${disabled?'\n  disabled':''}>\n  ${label}\n</ds-button>`;
+  const ngCode=`<ds-button\n  variant="${variant}" size="${size}"\n  [attr.loading]="${loading||null}"\n  [attr.disabled]="${disabled||null}"\n  (dsClick)="onClick()">\n  ${label}\n</ds-button>`;
+  const h=document.getElementById('btn-code-html');
+  const n=document.getElementById('btn-code-ng');
+  if(h)h.textContent=htmlCode;
+  if(n)n.textContent=ngCode;
+}
+updateBtn();
+
+/* ── Code tabs ──────────────────────────────────────── */
+function switchTab(tab,contentId){
+  const bar=tab.parentElement;
+  bar.querySelectorAll('.code-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const panel=bar.closest('.code-tabs');
+  panel.querySelectorAll('.code-content').forEach(c=>c.classList.remove('active'));
+  const ct=document.getElementById(contentId);
+  if(ct)ct.classList.add('active');
+}
+</script>
+</body>
+</html>

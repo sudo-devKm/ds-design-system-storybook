@@ -1,0 +1,128 @@
+<!-- Demo page showcasing @ds/components in Angular -->
+<div class="demo-page">
+  <header class="demo-header">
+    <h1 class="demo-title">DS Design System</h1>
+    <p class="demo-subtitle">Stencil web components integrated with Angular</p>
+    <div class="demo-badges">
+      <ds-badge variant="success" pill dot>Components ready</ds-badge>
+      <ds-badge variant="info"    pill>Angular 17</ds-badge>
+      <ds-badge variant="primary" pill>Stencil 4</ds-badge>
+    </div>
+  </header>
+
+  <section class="demo-section">
+    <h2 class="demo-section__title">Buttons</h2>
+    <ds-card elevation="raised">
+      <div class="button-grid">
+        <!-- Variants -->
+        <div class="button-row">
+          <ds-button variant="primary"   (dsClick)="simulateLoading()">Primary</ds-button>
+          <ds-button variant="secondary">Secondary</ds-button>
+          <ds-button variant="ghost">Ghost</ds-button>
+          <ds-button variant="danger">Danger</ds-button>
+          <ds-button variant="success">Success</ds-button>
+        </div>
+        <!-- Sizes -->
+        <div class="button-row">
+          <ds-button size="sm">Small</ds-button>
+          <ds-button size="md">Medium</ds-button>
+          <ds-button size="lg">Large</ds-button>
+        </div>
+        <!-- States -->
+        <div class="button-row">
+          <ds-button [attr.loading]="buttonLoading || null" variant="primary"
+                     (dsClick)="simulateLoading()">
+            {{ buttonLoading ? 'Loading…' : 'Click to load' }}
+          </ds-button>
+          <ds-button disabled>Disabled</ds-button>
+        </div>
+      </div>
+    </ds-card>
+  </section>
+
+  <section class="demo-section">
+    <h2 class="demo-section__title">Badges</h2>
+    <ds-card elevation="raised">
+      <div class="badge-grid">
+        <ds-badge variant="primary">Primary</ds-badge>
+        <ds-badge variant="secondary">Secondary</ds-badge>
+        <ds-badge variant="success" dot>Active</ds-badge>
+        <ds-badge variant="warning" dot>Pending</ds-badge>
+        <ds-badge variant="danger"  dot>Blocked</ds-badge>
+        <ds-badge variant="info">Info</ds-badge>
+        <ds-badge variant="neutral">Archived</ds-badge>
+        <ds-badge variant="success" pill dot>Online</ds-badge>
+      </div>
+    </ds-card>
+  </section>
+
+  <section class="demo-section">
+    <h2 class="demo-section__title">Registration Form</h2>
+
+    <ng-container *ngIf="successMessage; else formTemplate">
+      <ds-card elevation="raised">
+        <div class="success-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" width="48" height="48">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <h3>{{ successMessage }}</h3>
+          <p>Your account has been created successfully.</p>
+          <ds-button variant="secondary" (dsClick)="successMessage = ''">Register another</ds-button>
+        </div>
+      </ds-card>
+    </ng-container>
+
+    <ng-template #formTemplate>
+      <ds-card elevation="raised">
+        <div slot="header">Create your account</div>
+
+        <form class="demo-form" (ngSubmit)="handleSubmit()" novalidate>
+          <ds-input
+            label="Full Name"
+            placeholder="John Doe"
+            required
+            [attr.value]="form.get('fullName')?.value || null"
+            [attr.error]="fullNameError || null"
+            (dsInput)="handleDsInput('fullName', $event)"
+          ></ds-input>
+
+          <ds-input
+            label="Email Address"
+            type="email"
+            placeholder="you@example.com"
+            required
+            hint="We'll never share your email."
+            [attr.value]="form.get('email')?.value || null"
+            [attr.error]="emailError || null"
+            (dsInput)="handleDsInput('email', $event)"
+          ></ds-input>
+
+          <ds-input
+            label="Password"
+            type="password"
+            placeholder="Min. 8 characters"
+            required
+            hint="Must contain a number and a symbol."
+            [attr.value]="form.get('password')?.value || null"
+            [attr.error]="passwordError || null"
+            (dsInput)="handleDsInput('password', $event)"
+          ></ds-input>
+
+          <ds-button
+            variant="primary"
+            full-width
+            [attr.loading]="isLoading || null"
+            (dsClick)="handleSubmit()"
+          >
+            {{ isLoading ? 'Creating account…' : 'Create Account' }}
+          </ds-button>
+        </form>
+
+        <div slot="footer">
+          <p class="footer-note">Already have an account? <a href="#">Sign in</a></p>
+        </div>
+      </ds-card>
+    </ng-template>
+  </section>
+</div>

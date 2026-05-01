@@ -1,0 +1,29 @@
+{
+  "name": "@ds/storybook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Storybook for the DS design system",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "dev": "storybook dev -p 6006"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^8.1.9",
+    "@storybook/addon-actions": "^8.1.9",
+    "@storybook/addon-controls": "^8.1.9",
+    "@storybook/addon-docs": "^8.1.9",
+    "@storybook/addon-essentials": "^8.1.9",
+    "@storybook/addon-interactions": "^8.1.9",
+    "@storybook/addon-links": "^8.1.9",
+    "@storybook/addon-themes": "^8.1.9",
+    "@storybook/html": "^8.1.9",
+    "@storybook/html-webpack5": "^8.1.9",
+    "@storybook/test": "^8.1.9",
+    "storybook": "^8.1.9",
+    "webpack": "^5.91.0"
+  },
+  "dependencies": {
+    "@ds/components": "workspace:*"
+  }
+}

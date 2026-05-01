@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.ds-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+}
+
+/* --- Label --- */
+.ds-input__label {
+  font-family: var(--ds-font-family-base);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text);
+  line-height: var(--ds-line-height-tight);
+}
+
+.ds-input__required {
+  color: var(--ds-color-danger-500);
+}
+
+/* --- Field wrapper --- */
+.ds-input__field-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* --- Native input --- */
+.ds-input__field {
+  width: 100%;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: 1.5px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  transition:
+    border-color var(--ds-transition-base),
+    box-shadow var(--ds-transition-base);
+  outline: none;
+  appearance: none;
+}
+
+.ds-input__field::placeholder {
+  color: var(--ds-color-text-muted);
+}
+
+/* Sizes */
+.ds-input-wrapper--sm .ds-input__field {
+  font-size: var(--ds-font-size-xs);
+  padding: var(--ds-space-1) var(--ds-space-2);
+  height: 2rem;
+}
+.ds-input-wrapper--md .ds-input__field {
+  font-size: var(--ds-font-size-sm);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  height: 2.5rem;
+}
+.ds-input-wrapper--lg .ds-input__field {
+  font-size: var(--ds-font-size-md);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  height: 3rem;
+}
+
+/* With prefix/suffix icon padding */
+.ds-input__field--has-prefix { padding-left: 2.5rem; }
+.ds-input__field--has-suffix { padding-right: 2.5rem; }
+
+/* Focus */
+.ds-input-wrapper--focused .ds-input__field {
+  border-color: var(--ds-color-brand);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* Error */
+.ds-input-wrapper--error .ds-input__field {
+  border-color: var(--ds-color-danger-500);
+}
+.ds-input-wrapper--error.ds-input-wrapper--focused .ds-input__field {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+/* Disabled */
+.ds-input-wrapper--disabled .ds-input__field {
+  background: var(--ds-color-neutral-100);
+  color: var(--ds-color-text-muted);
+  cursor: not-allowed;
+}
+
+/* --- Icons --- */
+.ds-input__icon {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--ds-color-text-muted);
+  pointer-events: none;
+}
+.ds-input__icon svg {
+  width: 100%;
+  height: 100%;
+}
+.ds-input__icon--prefix { left: var(--ds-space-3); }
+.ds-input__icon--suffix { right: var(--ds-space-3); }
+
+.ds-input__toggle-password {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  pointer-events: auto;
+  color: var(--ds-color-text-muted);
+  transition: color var(--ds-transition-base);
+}
+.ds-input__toggle-password:hover { color: var(--ds-color-text); }
+
+/* --- Hint & Error text --- */
+.ds-input__hint {
+  margin: 0;
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+  font-family: var(--ds-font-family-base);
+}
+
+.ds-input__error {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-danger-500);
+  font-family: var(--ds-font-family-base);
+}
+.ds-input__error svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+}

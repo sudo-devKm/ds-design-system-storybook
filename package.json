@@ -1,0 +1,24 @@
+{
+  "name": "design-system-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --filter @ds/components build",
+    "build:all": "pnpm -r build",
+    "dev": "pnpm --parallel --filter @ds/components --filter @ds/storybook dev",
+    "storybook": "pnpm --filter @ds/storybook storybook",
+    "build:storybook": "pnpm --filter @ds/storybook build-storybook",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "prettier": "^3.2.5",
+    "eslint": "^8.57.0",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
